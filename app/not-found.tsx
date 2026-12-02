@@ -1,0 +1,2 @@
+import {Button,Container,EmptyState} from '@/components/ui'
+export default function NotFound(){return <main><Container className="page"><h1>Страница не найдена</h1><EmptyState brand title="Такой страницы здесь нет" action={<div className="state-actions"><Button href="/">На главную</Button><Button href="/catalog" variant="outline">Открыть каталог</Button></div>}>Проверьте ссылку или выберите раздел магазина.</EmptyState></Container></main>}

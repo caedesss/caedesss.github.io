@@ -1,0 +1,15 @@
+/node_modules/
+/.next/
+/out/
+/.env*
+!.env.example
+*.env
+*.env.*
+*.tsbuildinfo
+/next-env.d.ts
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+*.csv
+*.log
