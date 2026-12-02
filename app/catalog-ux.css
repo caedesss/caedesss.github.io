@@ -104,14 +104,6 @@ html:has(.filter-sheet[open]){overflow:hidden}
   .back-to-top{width:24px;border-radius:7px 0 0 7px}
   .back-to-top svg{width:17px}
 }
-@media(max-width:760px){
-  .back-to-top{right:7px;bottom:72px}
-  body:has(.mobile-nav) .back-to-top{bottom:calc(9px + env(safe-area-inset-bottom))}
-  body:has(.back-to-top[data-visible=true]) .mobile-nav{padding-inline-end:52px}
-  .catalog-toolbar{gap:7px}
-  .catalog-toolbar>span{flex:1 0 100%}
-  .catalog-sort select.input{font-size:.78rem}
-}
 @media print{.back-to-top{display:none!important}}
 
 .product-gallery figcaption{margin-top:5px;color:var(--primary-hover);font-size:.77rem}

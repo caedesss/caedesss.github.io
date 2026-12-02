@@ -1,6 +1,8 @@
 'use client'
 import {ArrowLeft,ArrowRight,Boxes,House,MapPin,ShoppingBasket} from 'lucide-react'
 import {useRef,useState} from 'react'
+import {foundedYear} from '@/config/store'
+import {storeRoute} from '@/lib/store-route'
 import {useStore} from '@/hooks/use-store'
 import {offers} from '@/data/offers'
 import {Button,Container,IconButton,Picture,SectionHeading} from '@/components/ui'
@@ -12,7 +14,7 @@ function Hero(){
   const [index,setIndex]=useState(0)
   const touch=useRef<{x:number;y:number}|null>(null)
   const slides=[
-    {eyebrow:'Магазин хозяйственных товаров',title:settings.slogan,text:settings.intro,image:'general',url:'/catalog',label:'Смотреть каталог'},
+    {eyebrow:'Магазин хозяйственных товаров',title:settings.slogan,text:settings.intro,summary:'Хозяйственные товары для кухни, уборки, сада и повседневных дел.',image:'general',url:'/catalog',label:'Смотреть каталог'},
     {eyebrow:'Посуда и кухонные принадлежности',title:'Уют начинается с кухни',text:'Посуда для готовки, принадлежности и полезные вещи для кухни на каждый день.',image:'kitchen',url:'/catalog?category=kitchen',label:'Смотреть товары для кухни'},
     {eyebrow:'Сезонный ассортимент',title:'Всё к новому сезону',text:'Подберите товары для сада, дома и сезонных дел.',image:'seasonal',url:'/catalog?category=seasonal',label:'Смотреть сезонные товары'},
   ]
@@ -27,8 +29,10 @@ function Hero(){
       {slides.map((slide,i)=><div className="hero-copy" key={slide.image} data-active={index===i} inert={index!==i}>
         <p className="eyebrow"><i/>{slide.eyebrow}</p>
         {i===0 ? <h1>{slide.title}</h1> : <h2>{slide.title}</h2>}
-        <p>{slide.text}</p>
-        <div className="hero-actions"><Button href={slide.url}>{slide.label}<ArrowRight className="action-arrow" size={18}/></Button><Button href="/contacts" variant="outline"><MapPin size={17}/>Как нас найти</Button></div>
+        <p className={slide.summary?'hero-full-copy':undefined}>{slide.text}</p>
+        {slide.summary && <p className="hero-short-copy">{slide.summary}</p>}
+        {i===0 && <p className="hero-history">Рядом с вами с {foundedYear} года</p>}
+        <div className="hero-actions"><Button href={slide.url}>{slide.label}<ArrowRight className="action-arrow" size={18}/></Button><Button href="/contacts" variant="outline" className="hero-contact"><MapPin size={17}/>Как нас найти</Button><a className="button button-outline hero-route" href={storeRoute(settings.city,settings.address)} target="_blank" rel="noopener noreferrer"><MapPin size={17}/>Маршрут</a></div>
       </div>)}
     </div>
     <div className="hero-visual" aria-hidden="true">

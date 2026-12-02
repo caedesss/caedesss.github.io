@@ -1,14 +1,14 @@
 'use client'
 import Link from 'next/link'
 import {useRouter,useSearchParams} from 'next/navigation'
-import {ChevronDown,ChevronRight,Filter,X} from 'lucide-react'
+import {ChevronRight,Filter,Search,X} from 'lucide-react'
 import {useState,type ReactNode} from 'react'
 import {useStore} from '@/hooks/use-store'
 import {categoryPath,filterProducts,findCategory} from '@/lib/catalog'
 import {activeFilters,priceBounds,readFilters} from '@/lib/catalog-filters'
-import {Button,Container,EmptyState,Modal} from '@/components/ui'
+import {Button,Container,EmptyState,IconButton,Input,Modal} from '@/components/ui'
 import {ProductGrid} from './cards'
-import {FilterForm} from './filter-form'
+import {FilterForm,SortSelect} from './filter-form'
 import {CatalogLoading} from './catalog-loading'
 
 export function Breadcrumbs({children}:{children:ReactNode}){
@@ -56,13 +56,12 @@ export function Catalog({mode='catalog'}:{mode?:Mode}){
   }
 
   function apply(query:URLSearchParams){
-    if(sort)query.set('sort',sort)
     setFiltersOpen(false)
     navigate(query)
   }
 
-  const filterForm=(mobile=false)=><FilterForm key={JSON.stringify(values)} values={values} categories={categories}
-    bounds={bounds} latest={latest} mobile={mobile} count={query=>results(query).length} onApply={apply}
+  const filterForm=(mobile=false)=><FilterForm key={JSON.stringify([values,sort])} values={values} categories={categories}
+    bounds={bounds} latest={latest} sort={sort} mobile={mobile} count={query=>results(query).length} onApply={apply}
     onReset={()=>apply(new URLSearchParams())}/>
 
   if(!ready)return <CatalogLoading title={titles[mode]}/>
@@ -73,8 +72,20 @@ export function Catalog({mode='catalog'}:{mode?:Mode}){
       <span aria-current="page">{selected?.name || titles[mode]}</span>
     </Breadcrumbs>
     <h1>{selected?.name || titles[mode]}</h1>
+    <form className="catalog-mobile-search" role="search" aria-label="Поиск по каталогу" onSubmit={event=>{
+      event.preventDefault()
+      const next=new URLSearchParams(params)
+      const query=String(new FormData(event.currentTarget).get('q')||'').trim()
+      if(query)next.set('q',query);else next.delete('q')
+      next.delete('shown')
+      event.currentTarget.querySelector('input')?.blur()
+      navigate(next)
+    }}>
+      <Input key={values.q} type="search" name="q" aria-label="Поиск по каталогу" placeholder="Название или артикул" defaultValue={values.q} enterKeyHint="search"/>
+      <IconButton type="submit" className="catalog-search-submit" aria-label="Найти в каталоге"><Search size={20}/></IconButton>
+    </form>
     {mode==='search' && params.get('q') && <p className="muted">По запросу «{params.get('q')}»</p>}
-    {inventoryActive ? <p className="notice">Для товаров из учётной системы цены и остатки показаны по последней выгрузке.</p> : settings.demo && <p className="notice">Демонстрационный каталог. Цены, наличие и ассортимент приведены для примера.</p>}
+    {settings.demo ? <p className="notice">Демонстрационный каталог. Цены, наличие и ассортимент приведены для примера.</p> : inventoryActive && <p className="notice">Цены и остатки показаны по последней выгрузке.</p>}
     <div className="catalog-layout">
       <aside className="filter-sidebar refined-sidebar" aria-label="Фильтры каталога">{filterForm()}</aside>
       <div className="catalog-results">
@@ -83,21 +94,12 @@ export function Catalog({mode='catalog'}:{mode?:Mode}){
           <Button className="filter-trigger" variant="outline" aria-haspopup="dialog" aria-expanded={filtersOpen} onClick={()=>setFiltersOpen(true)}>
             <Filter size={17} aria-hidden/> Фильтры {chips.length>0 && <span className="filter-counter">{chips.length}</span>}
           </Button>
-          <label className="catalog-sort">
-            <span className="sr-only">Сортировка</span>
-            <select className="input" value={sort} onChange={event=>{
-              const next=new URLSearchParams(params)
-              if(event.target.value)next.set('sort',event.target.value);else next.delete('sort')
-              next.delete('shown')
-              navigate(next)
-            }}>
-              <option value="">{latest?'Сначала новые':'По умолчанию'}</option>
-              <option value="price-asc">Сначала дешевле</option>
-              <option value="price-desc">Сначала дороже</option>
-              <option value="name">По названию</option>
-              {!latest && <option value="new">Сначала новые</option>}
-            </select><ChevronDown size={16} aria-hidden/>
-          </label>
+          <SortSelect value={sort} latest={latest} onChange={value=>{
+            const next=new URLSearchParams(params)
+            if(value)next.set('sort',value);else next.delete('sort')
+            next.delete('shown')
+            navigate(next)
+          }}/>
         </div>
         {chips.length>0 && <ul className="active-filters" aria-label="Активные фильтры">
           {chips.map(({keys,text})=><li key={keys.join('-')}>
@@ -111,7 +113,7 @@ export function Catalog({mode='catalog'}:{mode?:Mode}){
           <li><Button variant="ghost" onClick={()=>apply(new URLSearchParams())}>Сбросить всё</Button></li>
         </ul>}
         {rows.length ? <>
-          <ProductGrid products={rows.slice(0,limit)}/>
+          <ProductGrid products={rows.slice(0,limit)} fromCatalog/>
           {rows.length>limit && <div className="load-more">
             <small className="muted">Показано {limit} из {rows.length}</small>
             <Button variant="outline" onClick={()=>{

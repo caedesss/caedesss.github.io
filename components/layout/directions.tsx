@@ -3,6 +3,7 @@ import {ArrowUpRight,Copy,MapPin,Navigation} from 'lucide-react'
 import {useEffect,useState} from 'react'
 import {Button,Picture} from '@/components/ui'
 import {storeVisit} from '@/config/store'
+import {storeRoute} from '@/lib/store-route'
 import {copyText} from '@/lib/clipboard'
 import {useFeedback} from './feedback'
 
@@ -15,7 +16,7 @@ export function Directions({name,address,city}:{name:string;address:string;city:
   const point=location?.point
   const marker=point ? point.longitude+','+point.latitude : ''
   const yandex='https://yandex.ru/maps/?text='+query
-  const route='https://yandex.ru/maps/?rtext=~'+encodeURIComponent(point ? point.latitude+','+point.longitude : completeAddress)+'&rtt=auto'
+  const route=storeRoute(city,address)
   const widget='https://yandex.ru/map-widget/v1/?'+(marker
     ? new URLSearchParams({ll:marker,pt:marker+',pm2rdm',z:'17',l:'map'})
     : new URLSearchParams({mode:'search',text:completeAddress})).toString()
@@ -29,6 +30,10 @@ export function Directions({name,address,city}:{name:string;address:string;city:
 
   return <div className="directions">
     <h3>Как добраться</h3>
+    <div className="direction-actions">
+      <a className="button button-primary" href={route} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> Построить маршрут</a>
+      <Button variant="outline" onClick={async()=>{if(await copyText(completeAddress))notify('Адрес скопирован');else notify('Выделите адрес и скопируйте его вручную','info')}}><Copy size={16}/> Скопировать адрес</Button>
+    </div>
     <div className="direction-frame">
       {(map==='loading'||map==='ready') && <iframe title={'Яндекс Карты — '+name+', '+completeAddress} src={widget} loading="lazy"
         onLoad={()=>setMap(current=>current==='loading'?'ready':current)} onError={()=>setMap('fallback')}/>}
@@ -39,10 +44,6 @@ export function Directions({name,address,city}:{name:string;address:string;city:
           <Button variant="outline" onClick={()=>setMap(navigator.onLine?'loading':'fallback')}>{map==='fallback'?'Повторить загрузку':'Показать карту'}</Button>
         </>}
       </div>}
-    </div>
-    <div className="direction-actions">
-      <a className="button button-primary" href={route} target="_blank" rel="noopener noreferrer"><Navigation size={16}/> Построить маршрут</a>
-      <Button variant="outline" onClick={async()=>{if(await copyText(completeAddress))notify('Адрес скопирован');else notify('Выделите адрес и скопируйте его вручную','info')}}><Copy size={16}/> Скопировать адрес</Button>
     </div>
     <nav className="direction-links" aria-label="Картографические сервисы">
       <a className="text-link" href={yandex} target="_blank" rel="noopener noreferrer">Яндекс Карты <ArrowUpRight size={14}/></a>

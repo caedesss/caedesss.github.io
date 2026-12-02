@@ -108,7 +108,7 @@ textarea.input{resize:vertical;min-height:90px}
 .search-popover small{white-space:nowrap;color:var(--muted-foreground)}
 .search-popover>.text-link{padding:6px 8px}
 .favorite-count{position:absolute;right:2px;top:1px;display:grid;place-items:center;min-width:17px;padding-inline:3px;border-radius:10px;background:var(--primary);color:var(--surface);font-size:.625rem;line-height:17px;font-weight:800}
-.burger,.mobile-nav{display:none}
+.mobile-nav{display:none}
 .nav-inner{gap:28px;min-height:46px}
 .main-nav{border-top:1px solid var(--border)}
 .nav-inner>a{align-self:stretch;display:flex;align-items:center;border-bottom:2px solid transparent;font-size:.875rem;font-weight:750}
@@ -253,22 +253,14 @@ textarea.input{resize:vertical;min-height:90px}
 @media(max-width:760px){
   body{padding-bottom:calc(63px + env(safe-area-inset-bottom))}
   .container-wrap{width:calc(100% - 32px)}
-  .utility-inner{min-height:34px;gap:6px;justify-content:space-between}
-  .utility-inner .utility-hours,.utility-social{display:none}
-  .utility-inner>a{white-space:nowrap}
-  .header-main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;padding-block:7px 10px}
+  .header-main{min-height:0;display:grid}
   .header-main .logo img{width:44px;height:44px}
   .header-main .logo strong{font-size:1.55rem}
-  .header-heart{grid-column:2;grid-row:1}
-  .burger{display:inline-flex;grid-column:3;grid-row:1}
   .header-contact,.header-main .catalog-wrapper{display:none}
   .header-search{grid-column:1/-1}
-  .main-nav:not(.nav-open){display:none}
-  .nav-inner{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding-block:6px}
-  .nav-inner>a{min-height:40px}
   .demo-label{margin:0;padding-block:5px}
-  .mobile-nav{position:fixed;z-index:9;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 3px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface)}
-  .mobile-nav>a,.mobile-nav>button{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:52px;font-weight:750;color:var(--muted-foreground);font-size:clamp(.59rem,2.4vw,.72rem)}
+  .mobile-nav{position:fixed;z-index:9;left:0;right:0;bottom:0;display:grid;border-top:1px solid var(--border);background:var(--surface)}
+  .mobile-nav>a{position:relative;display:grid;justify-items:center;align-content:center;font-weight:750}
   .mobile-nav svg{width:20px;height:20px}
   .mobile-nav [aria-current=page]{color:var(--primary-hover)}
   .mobile-nav .favorite-count{right:calc(50% - 23px)}

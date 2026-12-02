@@ -6,7 +6,7 @@ import type {WebsiteInventory} from '@/lib/inventory-types'
 import {persistCatalogEdits,withInventory} from '@/lib/catalog-overlay'
 
 interface StoreContextValue {
-  data:StoreData; ready:boolean; storageError:boolean; favorites:string[]; inventoryActive:boolean
+  data:StoreData; ready:boolean; storageError:boolean; favorites:string[]; inventoryActive:boolean; inventoryPending:boolean
   update:(change:(data:StoreData)=>StoreData)=>Promise<void>
   toggleFavorite:(id:string)=>void; clearFavorites:()=>void
 }
@@ -24,9 +24,9 @@ export function StoreProvider({children}:{children:ReactNode}) {
   const [local,setData] = useState(initialData)
   const [localReady,setLocalReady] = useState(false)
   const [inventory,setInventory] = useState<WebsiteInventory|null>(null)
-  const [inventoryReady,setInventoryReady] = useState(false)
+  const [inventoryPending,setInventoryPending] = useState(true)
   const data=useMemo(()=>withInventory(local,inventory),[local,inventory])
-  const ready=localReady && inventoryReady
+  const ready=localReady
   const [storageError,setStorageError] = useState(false)
   const [favorites,setFavorites] = useState<string[]>([])
 
@@ -54,7 +54,7 @@ export function StoreProvider({children}:{children:ReactNode}) {
         const {catalog}=await response.json() as {catalog:WebsiteInventory|null}
         if(active)setInventory(current=>current?.operationId===catalog?.operationId?current:catalog)
       }catch{ /* Keep the last snapshot on a temporary network failure. */ }
-      finally{inFlight=false;if(active)setInventoryReady(true)}
+      finally{inFlight=false;if(active)setInventoryPending(false)}
     }
     void refresh()
     const timer=window.setInterval(refresh,15000)
@@ -81,7 +81,7 @@ export function StoreProvider({children}:{children:ReactNode}) {
     setFavorites(list)
   }
 
-  return <StoreContext.Provider value={{data,ready,storageError,favorites,inventoryActive:Boolean(inventory),update,toggleFavorite(id){
+  return <StoreContext.Provider value={{data,ready,storageError,favorites,inventoryActive:Boolean(inventory),inventoryPending,update,toggleFavorite(id){
     const list = getFavorites(favorites)
     saveFavorites(list.includes(id) ? list.filter(item=>item!==id) : [...list,id])
   },clearFavorites(){saveFavorites([])}}}>{children}</StoreContext.Provider>

@@ -52,8 +52,9 @@ function PriceRange({value,bounds,setPrice,error}:{value:Filters;bounds:{min:num
     <legend>Цена, ₽</legend>
     {bounds.min<bounds.max && <div className="price-slider" style={track} data-overlap={from===to && to===bounds.max?'end':undefined} onPointerDown={event=>{
       if(event.target instanceof HTMLInputElement)return
-      const rectangle=event.currentTarget.getBoundingClientRect()
-      const progress=Math.max(0,Math.min(1,(event.clientX-rectangle.left-9)/(rectangle.width-18)))
+      const rectangle=event.currentTarget.firstElementChild?.getBoundingClientRect()
+      if(!rectangle?.width)return
+      const progress=Math.max(0,Math.min(1,(event.clientX-rectangle.left)/rectangle.width))
       const price=Math.round((bounds.min+(bounds.max-bounds.min)*progress)*100)/100
       if(price<(from+to)/2)setPrice('min',String(Math.min(price,to)))
       else setPrice('max',String(Math.max(price,from)))
@@ -74,14 +75,30 @@ function PriceRange({value,bounds,setPrice,error}:{value:Filters;bounds:{min:num
   </fieldset>
 }
 
+export function SortSelect({value,latest,onChange}:{value:string;latest:boolean;onChange:(value:string)=>void}){
+  return <label className="catalog-sort">
+    <span className="sr-only">Сортировка</span>
+    <select className="input" value={value} onChange={event=>onChange(event.target.value)}>
+      <option value="">{latest?'Сначала новые':'По умолчанию'}</option>
+      <option value="price-asc">Сначала дешевле</option>
+      <option value="price-desc">Сначала дороже</option>
+      <option value="name">По названию</option>
+      {!latest && <option value="new">Сначала новые</option>}
+    </select><ChevronDown size={16} aria-hidden/>
+  </label>
+}
+
 interface FilterFormProps {
-  values:Filters; categories:Category[]; bounds:{min:number;max:number}; latest:boolean; mobile?:boolean
+  values:Filters; categories:Category[]; bounds:{min:number;max:number}; latest:boolean; sort:string; mobile?:boolean
   count:(params:URLSearchParams)=>number; onApply:(params:URLSearchParams)=>void; onReset:()=>void
 }
-export function FilterForm({values,categories,bounds,latest,mobile,count,onApply,onReset}:FilterFormProps){
+export function FilterForm({values,categories,bounds,latest,sort,mobile,count,onApply,onReset}:FilterFormProps){
   const [draft,setDraft]=useState(values)
+  const [draftSort,setDraftSort]=useState(sort)
   const error=priceError(draft)
   const next=filterParams(draft)
+  const order=mobile?draftSort:sort
+  if(order)next.set('sort',order)
   const total=count(next)
   function change<K extends keyof Filters>(key:K,value:Filters[K]){
     setDraft(previous=>({...previous,[key]:value}))
@@ -89,9 +106,10 @@ export function FilterForm({values,categories,bounds,latest,mobile,count,onApply
   return <form className="filters catalog-filters" noValidate onSubmit={event=>{event.preventDefault();if(!error)onApply(next)}}>
     <div className="catalog-filter-body">
       {!mobile && <h2>Фильтры</h2>}
-      <label className="filter-search">Поиск в каталоге
+      {mobile && <fieldset><legend>Сортировка</legend><SortSelect value={draftSort} latest={latest} onChange={setDraftSort}/></fieldset>}
+      {!mobile && <label className="filter-search">Поиск в каталоге
         <Input placeholder="Название или артикул" value={draft.q} onChange={event=>change('q',event.target.value)}/>
-      </label>
+      </label>}
       <CategoryPicker categories={categories} value={draft.category} onChange={value=>change('category',value)}/>
       <PriceRange value={draft} bounds={bounds} error={error} setPrice={change}/>
       <fieldset className="filter-checks">
@@ -103,7 +121,7 @@ export function FilterForm({values,categories,bounds,latest,mobile,count,onApply
     <div className="filter-actions">
       <span className="sr-only" aria-live="polite">{!error && 'Подходит '+productCount(total)}</span>
       <Button type="submit" disabled={Boolean(error)}>Показать {productCount(total)}</Button>
-      <Button variant="ghost" onClick={()=>{setDraft(readEmpty);onReset()}}>Сбросить фильтры</Button>
+      <Button variant="ghost" onClick={()=>{setDraft(readEmpty);setDraftSort('');if(!mobile)onReset()}}>Сбросить</Button>
     </div>
   </form>
 }
