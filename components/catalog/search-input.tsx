@@ -24,10 +24,11 @@ export function SearchInput() {
     if(!query.trim())return
     router.push(visible && suggestions[active] ? productPath(suggestions[active]) : result)
     setOpen(false)
+    if(window.matchMedia('(pointer: coarse)').matches)event.currentTarget.querySelector('input')?.blur()
   }} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setOpen(false)}}>
     <Search size={20} aria-hidden/>
     <Input id="site-search" aria-label="Поиск товаров" role="combobox" aria-expanded={visible} aria-controls={id} aria-autocomplete="list" aria-activedescendant={visible && suggestions[active]?id+'-'+active:undefined}
-      placeholder="Найти товар, категорию или артикул" value={query} autoComplete="off" onFocus={()=>setOpen(true)} onChange={event=>{setQuery(event.target.value);setOpen(true);setActive(-1)}}
+      placeholder="Название или артикул" enterKeyHint="search" value={query} autoComplete="off" onFocus={()=>setOpen(true)} onChange={event=>{setQuery(event.target.value);setOpen(true);setActive(-1)}}
       onKeyDown={event=>{
         if(event.key==='Escape'){setOpen(false);setActive(-1)}
         if(visible && (event.key==='ArrowDown'||event.key==='ArrowUp')) {

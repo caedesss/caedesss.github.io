@@ -1,12 +1,15 @@
-import type {Metadata} from 'next'
+import type {Metadata,Viewport} from 'next'
 import type {ReactNode} from 'react'
 import '@fontsource-variable/manrope'
 import './globals.css'
 import './details.css'
 import './catalog-ux.css'
+import './mobile.css'
 import {BackToTop} from '@/components/layout/back-to-top'
 import {StoreProvider} from '@/hooks/use-store'
 import {indexable,siteUrl,storeName} from '@/config/store'
+
+export const viewport:Viewport={viewportFit:'cover'}
 
 export const metadata:Metadata={
   metadataBase:new URL(siteUrl),

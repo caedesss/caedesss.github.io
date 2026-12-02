@@ -1,6 +1,6 @@
 import {products} from '@/data/products'
 import {categories} from '@/data/categories'
-import {brandNames,settings} from '@/config/store'
+import {settings} from '@/config/store'
 import type {StoreData} from '@/types/store'
 
 export const initialData:StoreData = {products,categories,settings}
@@ -15,7 +15,7 @@ function withStoreDefaults(saved?:StoreData):StoreData {
   return {...saved,settings:{
     ...settings,
     ...saved.settings,
-    name:saved.settings.name===brandNames.kalinka && saved.settings.intro.startsWith('Хозяйственные товары, полезные мелочи') ? settings.name : saved.settings.name,
+    name:settings.name,
     intro:saved.settings.intro.startsWith('Хозяйственные товары, полезные мелочи') ? settings.intro : saved.settings.intro,
     about:saved.settings.about.includes(' — магазин хозяйственных товаров в Кургане. Здесь собраны вещи') ? settings.about : saved.settings.about,
     phone:legacy && !saved.settings.phone ? settings.phone : saved.settings.phone,

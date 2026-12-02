@@ -1,5 +1,5 @@
 import type {StoreSettings} from '@/types/store'
-export const brandNames = {kalinka:'Калинка', allInOne:'Магазин в котором все есть'} as const
+export const brandNames = {kalinka:'Калинка', allInOne:'Магазин в котором почти все есть'} as const
 export const storeName:string = brandNames.allInOne
 export const foundedYear = 2005
 
